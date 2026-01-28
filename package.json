@@ -1,0 +1,31 @@
+{
+  "name": "trading-dashboard",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "18.x"
+  }
+}
+```
+4. Click **"Commit changes"**
+
+### Step 5: Deploy on Render
+1. Go to **https://render.com**
+2. Click **"Get Started for Free"** → Sign up with GitHub
+3. Click **"New +"** → **"Web Service"**
+4. Connect your `trading-dashboard` repository
+5. Settings:
+   - **Name:** `spy-dashboard` (or anything)
+   - **Region:** Closest to you
+   - **Branch:** `main`
+   - **Build Command:** (leave empty)
+   - **Start Command:** `node server.js`
+   - **Instance Type:** **Free**
+6. Click **"Create Web Service"**
+
+### Step 6: Wait 2-3 Minutes
+Render will build and deploy. You'll get a URL like:
+```
+https://spy-dashboard.onrender.com
