@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPY Options Command Center</title>
+    
+    <!-- Google Fonts - Trading Terminal Style -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ============================================
+           CSS VARIABLES - TRADING TERMINAL THEME
+           ============================================ */
+        :root {
+            /* Core Colors */
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-tertiary: #1a2332;
+            --bg-card: #151d2b;
+            --bg-hover: #1e2a3d;
+            
+            /* Text Colors */
+            --text-primary: #e5e7eb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            /* Signal Colors */
+            --bullish: #00d26a;
+            --bullish-bg: rgba(0, 210, 106, 0.1);
+            --bullish-glow: rgba(0, 210, 106, 0.3);
+            --bearish: #ff4757;
+            --bearish-bg: rgba(255, 71, 87, 0.1);
+            --bearish-glow: rgba(255, 71, 87, 0.3);
+            --neutral: #ffa502;
+            --neutral-bg: rgba(255, 165, 2, 0.1);
+            --neutral-glow: rgba(255, 165, 2, 0.3);
+            
+            /* Accent */
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            
+            /* Borders */
+            --border-color: #2d3748;
+            --border-subtle: #1e293b;
+            
+            /* Typography */
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+            --font-sans: 'Space Grotesk', -apple-system, sans-serif;
+            
+            /* Spacing */
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+        }
+
+        /* ============================================
+           RESET & BASE STYLES
+           ============================================ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Subtle grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* ============================================
+           STICKY HEADER
+           ============================================ */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-primary) 90%, transparent 100%);
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            backdrop-filter: blur(20px);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-subtitle {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Header Ticker Strip */
+        .header-tickers {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .ticker-item {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .ticker-symbol {
+            font-family: var(--font-mono);
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .ticker-price {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .ticker-change {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 500;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .ticker-change.positive {
+            color: var(--bullish);
+            background: var(--bullish-bg);
+        }
+
+        .ticker-change.negative {
+            color: var(--bearish);
+            background: var(--bearish-bg);
+        }
+
+        /* Session & Time */
+        .session-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .session-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .session-badge.pre-market {
+            background: var(--neutral-bg);
+            color: var(--neutral);
+        }
+
+        .session-badge.market-open {
+            background: var(--bullish-bg);
+            color: var(--bullish);
+        }
+
+        .session-badge.lunch-chop {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent-purple);
+        }
+
+        .session-badge.power-hour {
+            background: var(--bearish-bg);
+            color: var(--bearish);
+        }
+
+        .session-badge.after-hours {
+            background: rgba(107, 114, 128, 0.2);
+            color: var(--text-secondary);
+        }
+
+        .session-badge.market-closed {
+            background: rgba(107, 114, 128, 0.2);
+            color: var(--text-muted);
+        }
+
+        .demo-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(251, 146, 60, 0.2);
+            color: #fb923c;
+            border: 1px solid rgba(251, 146, 60, 0.3);
+            animation: pulse-demo 2s infinite;
+        }
+
+        @keyframes pulse-demo {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .current-time {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================
+           MAIN LAYOUT
+           ============================================ */
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 16px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .grid-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .grid-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* ============================================
+           CARD COMPONENT
+           ============================================ */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title-icon {
+            font-size: 16px;
+        }
+
+        /* Full width cards */
+        .card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        @media (min-width: 1200px) {
+            .card.two-thirds {
+                grid-column: span 2;
+            }
+        }
+
+        /* ============================================
+           BIAS ENGINE - MAIN DECISION PANEL
+           ============================================ */
+        .bias-panel {
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-tertiary) 100%);
+            border: 2px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bias-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--bullish), var(--neutral), var(--bearish));
+        }
+
+        .bias-direction {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .bias-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .bias-signal {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .bias-signal.bullish {
+            color: var(--bullish);
+            text-shadow: 0 0 30px var(--bullish-glow);
+        }
+
+        .bias-signal.bearish {
+            color: var(--bearish);
+            text-shadow: 0 0 30px var(--bearish-glow);
+        }
+
+        .bias-signal.neutral {
+            color: var(--neutral);
+            text-shadow: 0 0 30px var(--neutral-glow);
+        }
+
+        .bias-emoji {
+            font-size: 32px;
+        }
+
+        /* Confidence Meter */
+        .confidence-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .confidence-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+
+        .confidence-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .confidence-value {
+            font-family: var(--font-mono);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .confidence-bar {
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease, background 0.3s;
+        }
+
+        /* Bias Reasoning */
+        .bias-reasoning {
+            margin-top: 20px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+        }
+
+        .reasoning-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .reasoning-list {
+            list-style: none;
+        }
+
+        .reasoning-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .reasoning-item:last-child {
+            border-bottom: none;
+        }
+
+        .reasoning-icon {
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .reasoning-icon.bullish { color: var(--bullish); }
+        .reasoning-icon.bearish { color: var(--bearish); }
+        .reasoning-icon.neutral { color: var(--neutral); }
+
+        /* ============================================
+           TRADE READINESS INDICATOR
+           ============================================ */
+        .trade-ready {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            margin-top: 20px;
+        }
+
+        .trade-ready-indicator {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .trade-ready-indicator.green {
+            background: var(--bullish-bg);
+            box-shadow: 0 0 20px var(--bullish-glow);
+        }
+
+        .trade-ready-indicator.red {
+            background: var(--bearish-bg);
+            box-shadow: 0 0 20px var(--bearish-glow);
+        }
+
+        .trade-ready-indicator.yellow {
+            background: var(--neutral-bg);
+            box-shadow: 0 0 20px var(--neutral-glow);
+        }
+
+        .trade-ready-text {
+            flex: 1;
+        }
+
+        .trade-ready-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .trade-ready-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ============================================
+           MARKET DATA DISPLAYS
+           ============================================ */
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .metric-value {
+            font-family: var(--font-mono);
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .metric-value.positive { color: var(--bullish); }
+        .metric-value.negative { color: var(--bearish); }
+        .metric-value.neutral { color: var(--neutral); }
+
+        /* VIX Status Badge */
+        .vix-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .vix-status.risk-on {
+            background: var(--bullish-bg);
+            color: var(--bullish);
+        }
+
+        .vix-status.neutral {
+            background: var(--neutral-bg);
+            color: var(--neutral);
+        }
+
+        .vix-status.risk-off {
+            background: var(--bearish-bg);
+            color: var(--bearish);
+        }
+
+        /* Big Number Display */
+        .big-number {
+            font-family: var(--font-mono);
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .big-number-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        /* ============================================
+           CHART SECTION
+           ============================================ */
+        .chart-container {
+            height: 300px;
+            margin-top: 16px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: var(--bg-secondary);
+        }
+
+        .timeframe-selector {
+            display: flex;
+            gap: 8px;
+        }
+
+        .timeframe-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-mono);
+        }
+
+        .timeframe-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+        }
+
+        .timeframe-btn.active {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        /* ============================================
+           SCENARIOS SECTION
+           ============================================ */
+        .scenario-card {
+            padding: 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            border-left: 3px solid;
+        }
+
+        .scenario-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .scenario-card.bullish {
+            background: var(--bullish-bg);
+            border-left-color: var(--bullish);
+        }
+
+        .scenario-card.bearish {
+            background: var(--bearish-bg);
+            border-left-color: var(--bearish);
+        }
+
+        .scenario-card.neutral {
+            background: var(--neutral-bg);
+            border-left-color: var(--neutral);
+        }
+
+        .scenario-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .scenario-title {
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .scenario-prob {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .scenario-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================
+           ATR EXPECTED MOVE
+           ============================================ */
+        .atr-range {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            margin-top: 16px;
+        }
+
+        .atr-bar {
+            flex: 1;
+            height: 8px;
+            background: linear-gradient(90deg, var(--bearish), var(--neutral), var(--bullish));
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .atr-marker {
+            position: absolute;
+            top: -4px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            border: 3px solid var(--accent-blue);
+            transform: translateX(-50%);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .atr-labels {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* ============================================
+           NEWS & CATALYSTS
+           ============================================ */
+        .news-item {
+            display: flex;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-time {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .news-content {
+            flex: 1;
+        }
+
+        .news-headline {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .news-source {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .news-flag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .news-flag.warning {
+            background: var(--neutral-bg);
+            color: var(--neutral);
+        }
+
+        .news-flag.critical {
+            background: var(--bearish-bg);
+            color: var(--bearish);
+        }
+
+        /* ============================================
+           RISK CHECKLIST
+           ============================================ */
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 13px;
+        }
+
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+
+        .checklist-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .checklist-icon.pass {
+            background: var(--bullish-bg);
+            color: var(--bullish);
+        }
+
+        .checklist-icon.fail {
+            background: var(--bearish-bg);
+            color: var(--bearish);
+        }
+
+        .checklist-icon.warn {
+            background: var(--neutral-bg);
+            color: var(--neutral);
+        }
+
+        /* ============================================
+           MARKET INTERNALS
+           ============================================ */
+        .strength-bar {
+            display: flex;
+            height: 24px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .strength-bar .spy-side {
+            background: var(--bullish);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .strength-bar .qqq-side {
+            background: var(--accent-purple);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+        }
+
+        /* ============================================
+           DISCLAIMER FOOTER
+           ============================================ */
+        .disclaimer {
+            margin-top: 24px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            border-left: 3px solid var(--neutral);
+        }
+
+        .disclaimer-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--neutral);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .disclaimer-text {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* ============================================
+           UPDATE INDICATOR
+           ============================================ */
+        .update-pulse {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--bullish);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* ============================================
+           RESPONSIVE ADJUSTMENTS
+           ============================================ */
+        @media (max-width: 767px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-tickers {
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+
+            .ticker-price {
+                font-size: 18px;
+            }
+
+            .big-number {
+                font-size: 28px;
+            }
+
+            .bias-signal {
+                font-size: 22px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            .timeframe-selector {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* ============================================
+           LOADING SKELETON
+           ============================================ */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--bg-tertiary) 50%, var(--bg-secondary) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--radius-sm);
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ================================================
+         STICKY HEADER WITH SPY/VIX TICKERS
+         ================================================ -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">📊</div>
+                <div>
+                    <div class="logo-text">SPY Options Command</div>
+                    <div class="logo-subtitle">Decision Support Tool</div>
+                </div>
+            </div>
+
+            <div class="header-tickers">
+                <div class="ticker-item">
+                    <span class="ticker-symbol">SPY</span>
+                    <span class="ticker-price" id="spy-header-price">---.--</span>
+                    <span class="ticker-change" id="spy-header-change">--</span>
+                </div>
+                <div class="ticker-item">
+                    <span class="ticker-symbol">VIX</span>
+                    <span class="ticker-price" id="vix-header-price">--.--</span>
+                    <span class="ticker-change" id="vix-header-change">--</span>
+                </div>
+            </div>
+
+            <div class="session-info">
+                <div class="demo-badge" id="demo-badge" style="display: none;">
+                    <span>📊 DEMO DATA</span>
+                </div>
+                <div class="session-badge market-open" id="session-badge">
+                    <span id="session-icon">🔔</span>
+                    <span id="session-text">LOADING</span>
+                </div>
+                <span class="current-time" id="current-time">--:--:-- ET</span>
+                <div class="update-pulse">
+                    <div class="pulse-dot"></div>
+                    <span>LIVE</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================================================
+         MAIN DASHBOARD CONTENT
+         ================================================ -->
+    <main class="main">
+        <div class="grid-container">
+            
+            <!-- ============================================
+                 OPTIONS BIAS ENGINE - PRIMARY PANEL
+                 ============================================ -->
+            <div class="card bias-panel two-thirds">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-title-icon">🎯</span>
+                        Options Bias Engine
+                    </div>
+                    <div class="update-pulse">
+                        <div class="pulse-dot"></div>
+                        <span>Auto-updating</span>
+                    </div>
+                </div>
+
+                <div class="bias-direction">
+                    <div class="bias-label">Current Directional Bias</div>
+                    <div class="bias-signal" id="bias-signal">
+                        <span class="bias-emoji" id="bias-emoji">⏳</span>
+                        <span id="bias-text">ANALYZING...</span>
+                    </div>
+                </div>
+
+                <div class="confidence-section">
+                    <div class="confidence-header">
+                        <span class="confidence-label">Confidence Score</span>
+                        <span class="confidence-value" id="confidence-value">--%</span>
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confidence-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="bias-reasoning">
+                    <div class="reasoning-title">📋 Why This Bias?</div>
+                    <ul class="reasoning-list" id="reasoning-list">
+                        <li class="reasoning-item">
+                            <span class="reasoning-icon">⏳</span>
+                            <span>Analyzing market conditions...</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Trade Readiness Indicator -->
+                <div class="trade-ready" id="trade-ready-section">
+                    <div class="trade-ready-indicator yellow" id="trade-ready-indicator">⏳</div>
+                    <div class="trade-ready-text">
+                        <div class="trade-ready-title" id="trade-ready-title">Checking Trade Conditions...</div>
+                        <div class="trade-ready-desc" id="trade-ready-desc">Analyzing market environment</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 VIX VOLATILITY PANEL
+                 ============================================ -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-title-icon">⚡</span>
+                        VIX Volatility
+                    </div>
+                    <span class="vix-status" id="vix-status">--</span>
+                </div>
+
+                <div class="big-number-label">Current Level</div>
+                <div class="big-number" id="vix-level">--.--</div>
+
+                <div class="metric-row">
+                    <span class="metric-label">Day Change</span>
+                    <span class="metric-value" id="vix-change">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">5-Day Trend</span>
+                    <span class="metric-value" id="vix-trend">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Risk Environment</span>
+                    <span class="metric-value" id="vix-environment">--</span>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 SPY CHART SECTION
+                 ============================================ -->
+            <div class="card full-width">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-title-icon">📈</span>
+                        SPY Price Action
+                    </div>
+                    <div class="timeframe-selector">
+                        <button class="timeframe-btn active" data-tf="5">5m</button>
+                        <button class="timeframe-btn" data-tf="15">15m</button>
+                        <button class="timeframe-btn" data-tf="60">1H</button>
+                    </div>
+                </div>
+                <div class="chart-container" id="spy-chart"></div>
+            </div>
+
+            <!-- ============================================
+                 SPY MARKET DATA
+                 ============================================ -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-title-icon">📊</span>
+                        SPY Metrics
+                    </div>
+                </div>
+
+                <div class="big-number-label">Current Price</div>
+                <div class="big-number" id="spy-price">$---.--</div>
+
+                <div class="metric-row">
+                    <span class="metric-label">Day Change</span>
+                    <span class="metric-value" id="spy-change">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">VWAP</span>
+                    <span class="metric-value" id="spy-vwap">$---.--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Price vs VWAP</span>
+                    <span class="metric-value" id="spy-vs-vwap">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Volume vs Avg</span>
+                    <span class="metric-value" id="spy-volume">--</span>
+                </div>
+
+                <!-- ATR Expected Move -->
+                <div class="atr-range">
+                    <div style="flex: 1;">
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">ATR Expected Range Today</div>
+                        <div class="atr-bar">
+                            <div class="atr-marker" id="atr-marker" style="left: 50%"></div>
+                        </div>
+                        <div class="atr-labels">
+                            <span id="atr-low">$---</span>
+                            <span>VWAP</span>
+                            <span id="atr-high">$---</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 MARKET INTERNALS
+                 ============================================ -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-title-icon">🔄</span>
+                        Market Internals
+                    </div>
+                </div>
+
+                <div class="metric-row">
+                    <span class="metric-label">SPY vs QQQ Strength</span>
+                    <span class="metric-value" id="spy-qqq-strength">--</span>
+                </div>
+
+                <div class="strength-bar">
+                    <div class="spy-side" id="spy-strength-bar" style="width: 50%">SPY</div>
+                    <div class="qqq-side" id="qqq-strength-bar" style="width: 50%">QQQ</div>
+                </div>
+
+                <div class="metric-row">
+                    <span class="metric-label">Breadth (Adv/Dec)</span>
+                    <span class="metric-value" id="breadth">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Sector Rotation</span>
+                    <span class="metric-value" id="sector-rotation">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Trend Alignment</span>
+                    <span class="metric-value" id="trend-alignment">--</span>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 POSSIBLE SCENARIOS
+                 ============================================ -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-title-icon">🎲</span>
+                        Possible Scenarios
+                    </div>
+                </div>
+
+                <div class="scenario-card bullish">
+                    <div class="scenario-header">
+                        <span class="scenario-title">🟢 Bullish Continuation</span>
+                        <span class="scenario-prob" id="prob-bullish">35%</span>
+                    </div>
+                    <div class="scenario-desc" id="scenario-bullish-desc">
+                        Price holds above VWAP, breaks resistance, volume confirms. Call scenario active.
+                    </div>
+                </div>
+
+                <div class="scenario-card bearish">
+                    <div class="scenario-header">
+                        <span class="scenario-title">🔴 Bearish Breakdown</span>
+                        <span class="scenario-prob" id="prob-bearish">25%</span>
+                    </div>
+                    <div class="scenario-desc" id="scenario-bearish-desc">
+                        Price fails VWAP, support breaks, increasing sell volume. Put scenario active.
+                    </div>
+                </div>
+
+                <div class="scenario-card neutral">
+                    <div class="scenario-header">
+                        <span class="scenario-title">⚪ Range / Chop</span>
+                        <span class="scenario-prob" id="prob-chop">40%</span>
+                    </div>
+                    <div class="scenario-desc" id="scenario-chop-desc">
+                        Price oscillates around VWAP, low directional conviction. No-trade zone.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 PRE-TRADE RISK CHECKLIST
+                 ============================================ -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-title-icon">✅</span>
+                        Pre-Trade Checklist
+                    </div>
+                </div>
+
+                <ul class="checklist" id="checklist">
+                    <li class="checklist-item">
+                        <span class="checklist-icon pass" id="check-trend">✓</span>
+                        <span>Clear trend direction</span>
+                    </li>
+                    <li class="checklist-item">
+                        <span class="checklist-icon pass" id="check-volume">✓</span>
+                        <span>Volume confirming move</span>
+                    </li>
+                    <li class="checklist-item">
+                        <span class="checklist-icon warn" id="check-vix">!</span>
+                        <span>VIX at acceptable level</span>
+                    </li>
+                    <li class="checklist-item">
+                        <span class="checklist-icon pass" id="check-news">✓</span>
+                        <span>No major catalyst imminent</span>
+                    </li>
+                    <li class="checklist-item">
+                        <span class="checklist-icon pass" id="check-session">✓</span>
+                        <span>Favorable session timing</span>
+                    </li>
+                    <li class="checklist-item">
+                        <span class="checklist-icon fail" id="check-risk">✗</span>
+                        <span>Position size appropriate</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- ============================================
+                 NEWS & CATALYSTS
+                 ============================================ -->
+            <div class="card full-width">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-title-icon">📰</span>
+                        News & Catalysts
+                    </div>
+                </div>
+
+                <div id="news-container">
+                    <div class="news-item">
+                        <span class="news-time">08:30</span>
+                        <div class="news-content">
+                            <div class="news-headline">Weekly Jobless Claims: 215K vs 220K expected</div>
+                            <div class="news-source">Bureau of Labor Statistics</div>
+                            <div class="news-flag warning">⚠️ LABOR DATA - Monitor for reaction</div>
+                        </div>
+                    </div>
+                    <div class="news-item">
+                        <span class="news-time">14:00</span>
+                        <div class="news-content">
+                            <div class="news-headline">FOMC Minutes Release Scheduled</div>
+                            <div class="news-source">Federal Reserve</div>
+                            <div class="news-flag critical">🚨 MAJOR EVENT - Reduce position size</div>
+                        </div>
+                    </div>
+                    <div class="news-item">
+                        <span class="news-time">PRE</span>
+                        <div class="news-content">
+                            <div class="news-headline">Tech futures higher, NVDA earnings beat expectations</div>
+                            <div class="news-source">Market Watch</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ============================================
+             DISCLAIMER
+             ============================================ -->
+        <div class="disclaimer">
+            <div class="disclaimer-title">⚠️ Important Disclaimer</div>
+            <div class="disclaimer-text">
+                This dashboard is a <strong>decision-support tool only</strong> — NOT financial advice. 
+                All scenarios are probabilistic estimates, not predictions or guarantees. 
+                Options trading involves substantial risk of loss. Past performance does not indicate future results.
+                Always conduct your own analysis and consult with a qualified financial advisor before trading.
+                The creators of this tool assume no liability for trading decisions made using this information.
+            </div>
+        </div>
+    </main>
+
+    <!-- ================================================
+         JAVASCRIPT - MARKET DATA & LOGIC ENGINE
+         ================================================ -->
+    <script>
+        // ================================================
+        // CONFIGURATION & API PLACEHOLDERS
+        // ================================================
+        
+        /**
+         * API INTEGRATION NOTES:
+         * Replace these mock functions with real API calls.
+         * 
+         * Recommended Free/Freemium APIs:
+         * - Alpha Vantage (alphavantage.co) - Free tier available
+         * - Finnhub (finnhub.io) - Free tier with websockets
+         * - Polygon.io - Free tier for delayed data
+         * - Yahoo Finance (via yfinance or rapid api)
+         * - Twelve Data (twelvedata.com) - Free tier
+         * 
+         * For real-time data:
+         * - Alpaca Markets API (alpaca.markets) - Free with account
+         * - Interactive Brokers API - Requires account
+         * - TD Ameritrade API - Free with account
+         */
+
+        const CONFIG = {
+            updateInterval: 1000,  // 1 second updates
+            timezone: 'America/New_York',
+            finnhubKey: 'd1q6capr01qrh89oe0lgd1q6capr01qrh89oe0m0',
+            // Check if running on local server (enables proxy)
+            useLocalProxy: window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1',
+            symbols: {
+                spy: 'SPY',
+                vix: 'VIX', 
+                qqq: 'QQQ'
+            }
+        };
+
+        // Track data state
+        let isUsingDemoData = true;
+        let finnhubSocket = null;
+        let lastQuoteFetch = 0;
+        let realTimeData = {
+            SPY: { price: 0, lastUpdate: 0 },
+            QQQ: { price: 0, lastUpdate: 0 }
+        };
+
+        // ================================================
+        // MARKET STATE MANAGEMENT
+        // ================================================
+        
+        const MarketState = {
+            spy: {
+                price: 0,
+                change: 0,
+                changePercent: 0,
+                vwap: 0,
+                volume: 0,
+                avgVolume: 0,
+                high: 0,
+                low: 0,
+                open: 0,
+                atr: 0
+            },
+            vix: {
+                level: 0,
+                change: 0,
+                changePercent: 0,
+                trend: 'flat'
+            },
+            qqq: {
+                price: 0,
+                changePercent: 0
+            },
+            internals: {
+                advDecRatio: 1,
+                sectorLeader: 'XLK'
+            },
+            candles: {
+                '5': [],
+                '15': [],
+                '60': []
+            },
+            selectedTimeframe: '5'
+        };
+
+        // ================================================
+        // SESSION TIME UTILITIES
+        // ================================================
+        
+        function getMarketSession() {
+            const now = new Date();
+            const options = { timeZone: CONFIG.timezone, hour: '2-digit', minute: '2-digit', hour12: false };
+            const timeStr = now.toLocaleTimeString('en-US', options);
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            const totalMinutes = hours * 60 + minutes;
+            
+            const day = now.toLocaleDateString('en-US', { timeZone: CONFIG.timezone, weekday: 'short' });
+            
+            // Weekend check
+            if (day === 'Sat' || day === 'Sun') {
+                return { session: 'market-closed', text: 'WEEKEND', icon: '🌙' };
+            }
+            
+            // Pre-market: 4:00 AM - 9:30 AM ET
+            if (totalMinutes >= 240 && totalMinutes < 570) {
+                return { session: 'pre-market', text: 'PRE-MARKET', icon: '🌅' };
+            }
+            
+            // Market Open: 9:30 AM - 11:30 AM ET
+            if (totalMinutes >= 570 && totalMinutes < 690) {
+                return { session: 'market-open', text: 'MARKET OPEN', icon: '🔔' };
+            }
+            
+            // Lunch Chop: 11:30 AM - 2:00 PM ET
+            if (totalMinutes >= 690 && totalMinutes < 840) {
+                return { session: 'lunch-chop', text: 'LUNCH CHOP', icon: '🍽️' };
+            }
+            
+            // Power Hour: 2:00 PM - 4:00 PM ET
+            if (totalMinutes >= 840 && totalMinutes < 960) {
+                return { session: 'power-hour', text: 'POWER HOUR', icon: '⚡' };
+            }
+            
+            // After Hours: 4:00 PM - 8:00 PM ET
+            if (totalMinutes >= 960 && totalMinutes < 1200) {
+                return { session: 'after-hours', text: 'AFTER HOURS', icon: '🌆' };
+            }
+            
+            // Closed
+            return { session: 'market-closed', text: 'MARKET CLOSED', icon: '🌙' };
+        }
+
+        function updateSessionDisplay() {
+            const session = getMarketSession();
+            const badge = document.getElementById('session-badge');
+            const icon = document.getElementById('session-icon');
+            const text = document.getElementById('session-text');
+            
+            badge.className = `session-badge ${session.session}`;
+            icon.textContent = session.icon;
+            text.textContent = session.text;
+            
+            // Update time
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { 
+                timeZone: CONFIG.timezone, 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: true 
+            });
+            document.getElementById('current-time').textContent = `${timeStr} ET`;
+        }
+
+        // ================================================
+        // FINNHUB REAL-TIME DATA INTEGRATION
+        // ================================================
+
+        let wsConnected = false;
+        let wsRetryCount = 0;
+        const MAX_WS_RETRIES = 3;
+
+        /**
+         * Initialize Finnhub WebSocket for real-time price streaming
+         */
+        function initFinnhubWebSocket() {
+            if (finnhubSocket) {
+                try { finnhubSocket.close(); } catch(e) {}
+            }
+
+            try {
+                finnhubSocket = new WebSocket(`wss://ws.finnhub.io?token=${CONFIG.finnhubKey}`);
+
+                finnhubSocket.onopen = function() {
+                    console.log('✅ Finnhub WebSocket connected');
+                    wsConnected = true;
+                    wsRetryCount = 0;
+                    
+                    // Subscribe to SPY and QQQ trades
+                    finnhubSocket.send(JSON.stringify({ type: 'subscribe', symbol: 'SPY' }));
+                    finnhubSocket.send(JSON.stringify({ type: 'subscribe', symbol: 'QQQ' }));
+                    
+                    updateLiveBadge(true, 'WS LIVE');
+                };
+
+                finnhubSocket.onmessage = function(event) {
+                    try {
+                        const data = JSON.parse(event.data);
+                        if (data.type === 'trade' && data.data) {
+                            data.data.forEach(trade => {
+                                if (trade.s === 'SPY') {
+                                    realTimeData.SPY.price = trade.p;
+                                    realTimeData.SPY.volume = (realTimeData.SPY.volume || 0) + trade.v;
+                                    realTimeData.SPY.lastUpdate = Date.now();
+                                    isUsingDemoData = false;
+                                } else if (trade.s === 'QQQ') {
+                                    realTimeData.QQQ.price = trade.p;
+                                    realTimeData.QQQ.lastUpdate = Date.now();
+                                }
+                            });
+                        } else if (data.type === 'ping') {
+                            // Heartbeat - connection is alive
+                            console.log('📡 Finnhub heartbeat');
+                        }
+                    } catch (e) {
+                        console.warn('WebSocket message parse error:', e);
+                    }
+                };
+
+                finnhubSocket.onerror = function(error) {
+                    console.warn('⚠️ Finnhub WebSocket error - falling back to REST API');
+                    wsConnected = false;
+                    updateLiveBadge(true, 'REST API');
+                };
+
+                finnhubSocket.onclose = function(event) {
+                    console.log('⚠️ Finnhub WebSocket closed:', event.code, event.reason || 'No reason');
+                    wsConnected = false;
+                    
+                    // Retry connection a few times
+                    if (wsRetryCount < MAX_WS_RETRIES) {
+                        wsRetryCount++;
+                        console.log(`🔄 Reconnecting WebSocket (attempt ${wsRetryCount}/${MAX_WS_RETRIES})...`);
+                        setTimeout(initFinnhubWebSocket, 5000);
+                    } else {
+                        console.log('📊 Using REST API only mode');
+                        updateLiveBadge(true, 'REST API');
+                    }
+                };
+            } catch (e) {
+                console.warn('WebSocket initialization failed:', e);
+                updateLiveBadge(true, 'REST API');
+            }
+        }
+
+        /**
+         * Update the live/demo badge
+         */
+        function updateLiveBadge(isLive, mode = 'LIVE') {
+            const badge = document.getElementById('demo-badge');
+            if (isLive) {
+                badge.innerHTML = `<span>🔴 ${mode}</span>`;
+                badge.style.display = 'flex';
+                badge.style.background = 'rgba(0, 210, 106, 0.2)';
+                badge.style.color = '#00d26a';
+                badge.style.borderColor = 'rgba(0, 210, 106, 0.3)';
+            } else {
+                badge.innerHTML = '<span>📊 DEMO DATA</span>';
+                badge.style.display = 'flex';
+                badge.style.background = 'rgba(251, 146, 60, 0.2)';
+                badge.style.color = '#fb923c';
+                badge.style.borderColor = 'rgba(251, 146, 60, 0.3)';
+            }
+        }
+
+        /**
+         * Fetch quote data from Finnhub (via local proxy or direct)
+         */
+        async function fetchFinnhubQuote(symbol) {
+            let url;
+            
+            if (CONFIG.useLocalProxy) {
+                // Use local server proxy (no CORS issues)
+                url = `/api/quote?symbol=${symbol}`;
+            } else {
+                // Direct call (only works on server or with CORS disabled)
+                url = `https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${CONFIG.finnhubKey}`;
+            }
+            
+            try {
+                const response = await fetch(url);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    if (data && data.c && data.c > 0) {
+                        console.log(`📈 ${symbol}: $${data.c.toFixed(2)} (${data.dp >= 0 ? '+' : ''}${data.dp?.toFixed(2) || 0}%)`);
+                        return data;
+                    } else {
+                        console.warn(`⚠️ ${symbol} returned no data (market may be closed)`);
+                    }
+                } else {
+                    console.warn(`⚠️ ${symbol} fetch failed: HTTP ${response.status}`);
+                }
+            } catch (error) {
+                console.error(`❌ ${symbol} fetch error:`, error.message);
+            }
+            
+            return null;
+        }
+
+        /**
+         * Fetch candle data from Finnhub (via local proxy or direct)
+         */
+        async function fetchFinnhubCandles(symbol, resolution, from, to) {
+            let url;
+            
+            if (CONFIG.useLocalProxy) {
+                url = `/api/candles?symbol=${symbol}&resolution=${resolution}&from=${from}&to=${to}`;
+            } else {
+                url = `https://finnhub.io/api/v1/stock/candle?symbol=${symbol}&resolution=${resolution}&from=${from}&to=${to}&token=${CONFIG.finnhubKey}`;
+            }
+            
+            try {
+                const response = await fetch(url);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.s === 'ok' && data.t && data.t.length > 0) {
+                        console.log(`📊 ${symbol} ${resolution}min candles: ${data.t.length} bars`);
+                        return data;
+                    }
+                }
+            } catch (error) {
+                console.warn(`Candles fetch failed for ${symbol}:`, error.message);
+            }
+            return null;
+        }
+
+        /**
+         * Fetch VIX data (using ^VIX or UVXY as proxy)
+         */
+        async function fetchVixData() {
+            // Try to get VIX quote - Finnhub may use different symbol
+            const quote = await fetchFinnhubQuote('VIX');
+            if (quote && quote.c > 0) {
+                return {
+                    level: quote.c,
+                    change: quote.d || 0,
+                    changePercent: quote.dp || 0,
+                    previousClose: quote.pc
+                };
+            }
+            
+            // Fallback: estimate from market conditions
+            return null;
+        }
+
+        /**
+         * Main data fetch and update function
+         */
+        async function fetchMarketData() {
+            const now = Math.floor(Date.now() / 1000);
+            
+            // Fetch full quotes every 5 seconds for responsive updates
+            if (Date.now() - lastQuoteFetch > 5000) {
+                lastQuoteFetch = Date.now();
+                
+                // Fetch SPY quote
+                const spyQuote = await fetchFinnhubQuote('SPY');
+                if (spyQuote && spyQuote.c > 0) {
+                    // We have real data!
+                    isUsingDemoData = false;
+                    
+                    MarketState.spy.price = spyQuote.c;
+                    MarketState.spy.open = spyQuote.o;
+                    MarketState.spy.high = spyQuote.h;
+                    MarketState.spy.low = spyQuote.l;
+                    MarketState.spy.previousClose = spyQuote.pc;
+                    MarketState.spy.change = spyQuote.d || (spyQuote.c - spyQuote.pc);
+                    MarketState.spy.changePercent = spyQuote.dp || ((spyQuote.c - spyQuote.pc) / spyQuote.pc * 100);
+                    
+                    // Calculate VWAP estimate (simplified: weighted toward current price)
+                    MarketState.spy.vwap = (spyQuote.o + spyQuote.h + spyQuote.l + spyQuote.c * 2) / 5;
+                    
+                    // Store in realTimeData too
+                    realTimeData.SPY.price = spyQuote.c;
+                    realTimeData.SPY.lastUpdate = Date.now();
+                    
+                    console.log('✅ SPY Live Data:', spyQuote.c, 'Change:', MarketState.spy.changePercent.toFixed(2) + '%');
+                }
+
+                // Fetch QQQ quote
+                const qqqQuote = await fetchFinnhubQuote('QQQ');
+                if (qqqQuote && qqqQuote.c > 0) {
+                    MarketState.qqq.price = qqqQuote.c;
+                    MarketState.qqq.changePercent = qqqQuote.dp || ((qqqQuote.c - qqqQuote.pc) / qqqQuote.pc * 100);
+                    realTimeData.QQQ.price = qqqQuote.c;
+                    realTimeData.QQQ.lastUpdate = Date.now();
+                }
+
+                // Fetch VIX
+                const vixData = await fetchVixData();
+                if (vixData) {
+                    MarketState.vix.level = vixData.level;
+                    MarketState.vix.change = vixData.change;
+                    MarketState.vix.changePercent = vixData.changePercent;
+                    MarketState.vix.trend = vixData.changePercent > 3 ? 'rising' : 
+                                           vixData.changePercent < -3 ? 'falling' : 'flat';
+                } else {
+                    // Estimate VIX from SPY movement (rough inverse correlation)
+                    const spyMove = Math.abs(MarketState.spy.changePercent);
+                    MarketState.vix.level = 14 + spyMove * 2 + (Math.random() - 0.5);
+                    MarketState.vix.changePercent = MarketState.spy.changePercent < 0 ? spyMove : -spyMove * 0.5;
+                    MarketState.vix.trend = MarketState.vix.changePercent > 2 ? 'rising' : 
+                                           MarketState.vix.changePercent < -2 ? 'falling' : 'flat';
+                }
+
+                // Fetch candles for chart
+                await fetchAndUpdateCandles();
+            }
+
+            // Use WebSocket price if fresher than REST (during market hours)
+            if (wsConnected && realTimeData.SPY.lastUpdate > lastQuoteFetch) {
+                MarketState.spy.price = realTimeData.SPY.price;
+            }
+            if (wsConnected && realTimeData.QQQ.lastUpdate > lastQuoteFetch) {
+                MarketState.qqq.price = realTimeData.QQQ.price;
+            }
+
+            // Recalculate change if we have price and previousClose
+            if (MarketState.spy.price > 0 && MarketState.spy.previousClose > 0) {
+                MarketState.spy.change = MarketState.spy.price - MarketState.spy.previousClose;
+                MarketState.spy.changePercent = (MarketState.spy.change / MarketState.spy.previousClose) * 100;
+            }
+
+            // Update high/low
+            if (MarketState.spy.price > MarketState.spy.high) {
+                MarketState.spy.high = MarketState.spy.price;
+            }
+            if (MarketState.spy.price < MarketState.spy.low && MarketState.spy.price > 0) {
+                MarketState.spy.low = MarketState.spy.price;
+            }
+
+            // Estimate volume (Finnhub free tier doesn't give real-time volume easily)
+            const session = getMarketSession();
+            if (['market-open', 'power-hour', 'lunch-chop'].includes(session.session)) {
+                MarketState.spy.volume = (MarketState.spy.volume || 40000000) + Math.random() * 100000;
+            }
+            MarketState.spy.avgVolume = 65000000;
+
+            // ATR estimate
+            if (MarketState.spy.high > 0 && MarketState.spy.low > 0) {
+                MarketState.spy.atr = (MarketState.spy.high - MarketState.spy.low) * 1.5;
+            } else {
+                MarketState.spy.atr = 5.0;
+            }
+
+            // Market internals estimate
+            MarketState.internals.advDecRatio = MarketState.spy.changePercent > 0.3 ? 1.2 + Math.random() * 0.3 :
+                                                MarketState.spy.changePercent < -0.3 ? 0.7 + Math.random() * 0.2 :
+                                                0.9 + Math.random() * 0.2;
+            MarketState.internals.sectorLeader = MarketState.spy.changePercent > 0 ? 'XLK' : 'XLV';
+
+            // Update live badge based on data freshness
+            updateLiveBadge(!isUsingDemoData, wsConnected ? 'WS LIVE' : 'REST API');
+        }
+
+        /**
+         * Fetch and update candle data for charts
+         */
+        async function fetchAndUpdateCandles() {
+            const now = Math.floor(Date.now() / 1000);
+            const marketOpen = now - (8 * 60 * 60); // ~8 hours of data
+            
+            // Fetch 5-minute candles
+            const candles5 = await fetchFinnhubCandles('SPY', '5', marketOpen, now);
+            if (candles5 && candles5.t) {
+                MarketState.candles['5'] = candles5.t.map((time, i) => ({
+                    time: time,
+                    open: candles5.o[i],
+                    high: candles5.h[i],
+                    low: candles5.l[i],
+                    close: candles5.c[i]
+                }));
+            }
+
+            // Fetch 15-minute candles
+            const candles15 = await fetchFinnhubCandles('SPY', '15', marketOpen, now);
+            if (candles15 && candles15.t) {
+                MarketState.candles['15'] = candles15.t.map((time, i) => ({
+                    time: time,
+                    open: candles15.o[i],
+                    high: candles15.h[i],
+                    low: candles15.l[i],
+                    close: candles15.c[i]
+                }));
+            }
+
+            // Fetch 60-minute candles
+            const candles60 = await fetchFinnhubCandles('SPY', '60', now - (24 * 60 * 60), now);
+            if (candles60 && candles60.t) {
+                MarketState.candles['60'] = candles60.t.map((time, i) => ({
+                    time: time,
+                    open: candles60.o[i],
+                    high: candles60.h[i],
+                    low: candles60.l[i],
+                    close: candles60.c[i]
+                }));
+            }
+
+            // If no candles fetched, generate placeholder
+            if (!MarketState.candles['5'] || MarketState.candles['5'].length === 0) {
+                generateCandleData();
+            }
+        }
+
+        /**
+         * Fallback candle generation when API doesn't return data
+         */
+
+        function generateCandleData() {
+            const timeframes = ['5', '15', '60'];
+            const candleCounts = { '5': 78, '15': 26, '60': 7 };
+            
+            timeframes.forEach(tf => {
+                const candles = [];
+                let price = MarketState.spy.open;
+                const now = Date.now();
+                const interval = parseInt(tf) * 60 * 1000;
+                
+                for (let i = candleCounts[tf]; i >= 0; i--) {
+                    const volatility = 0.3 + Math.random() * 0.4;
+                    const change = (Math.random() - 0.48) * volatility;
+                    const open = price;
+                    const close = price + change;
+                    const high = Math.max(open, close) + Math.random() * 0.3;
+                    const low = Math.min(open, close) - Math.random() * 0.3;
+                    
+                    candles.push({
+                        time: Math.floor((now - i * interval) / 1000),
+                        open: open,
+                        high: high,
+                        low: low,
+                        close: close
+                    });
+                    
+                    price = close;
+                }
+                
+                MarketState.candles[tf] = candles;
+            });
+        }
+
+        // ================================================
+        // OPTIONS BIAS ENGINE
+        // ================================================
+        
+        function calculateBias() {
+            const spy = MarketState.spy;
+            const vix = MarketState.vix;
+            
+            let score = 50; // Neutral baseline
+            const reasons = [];
+            
+            // Factor 1: Price vs VWAP (±15 points)
+            const vwapDiff = ((spy.price - spy.vwap) / spy.vwap) * 100;
+            if (vwapDiff > 0.15) {
+                score += 15;
+                reasons.push({ icon: '🟢', text: `Price ABOVE VWAP (+${vwapDiff.toFixed(2)}%) — bullish positioning`, type: 'bullish' });
+            } else if (vwapDiff < -0.15) {
+                score -= 15;
+                reasons.push({ icon: '🔴', text: `Price BELOW VWAP (${vwapDiff.toFixed(2)}%) — bearish positioning`, type: 'bearish' });
+            } else {
+                reasons.push({ icon: '⚪', text: `Price near VWAP (${vwapDiff.toFixed(2)}%) — no clear direction`, type: 'neutral' });
+            }
+            
+            // Factor 2: VWAP Slope (simulated) (±10 points)
+            const vwapSlope = spy.changePercent > 0 ? 'rising' : spy.changePercent < 0 ? 'falling' : 'flat';
+            if (vwapSlope === 'rising' && spy.changePercent > 0.3) {
+                score += 10;
+                reasons.push({ icon: '🟢', text: 'VWAP slope rising — trend momentum bullish', type: 'bullish' });
+            } else if (vwapSlope === 'falling' && spy.changePercent < -0.3) {
+                score -= 10;
+                reasons.push({ icon: '🔴', text: 'VWAP slope falling — trend momentum bearish', type: 'bearish' });
+            }
+            
+            // Factor 3: Volume Analysis (±10 points)
+            const volumeRatio = spy.volume / spy.avgVolume;
+            if (volumeRatio > 1.2) {
+                const direction = spy.changePercent > 0 ? 'bullish' : 'bearish';
+                if (direction === 'bullish') {
+                    score += 10;
+                    reasons.push({ icon: '🟢', text: `Volume expansion (${(volumeRatio * 100).toFixed(0)}% of avg) on UP move`, type: 'bullish' });
+                } else {
+                    score -= 10;
+                    reasons.push({ icon: '🔴', text: `Volume expansion (${(volumeRatio * 100).toFixed(0)}% of avg) on DOWN move`, type: 'bearish' });
+                }
+            } else if (volumeRatio < 0.8) {
+                reasons.push({ icon: '⚪', text: `Low volume (${(volumeRatio * 100).toFixed(0)}% of avg) — weak conviction`, type: 'neutral' });
+            }
+            
+            // Factor 4: VIX Level (±15 points)
+            if (vix.level < 14) {
+                score += 10;
+                reasons.push({ icon: '🟢', text: `VIX low (${vix.level.toFixed(1)}) — risk-on environment favors calls`, type: 'bullish' });
+            } else if (vix.level > 22) {
+                score -= 15;
+                reasons.push({ icon: '🔴', text: `VIX elevated (${vix.level.toFixed(1)}) — risk-off, puts may benefit`, type: 'bearish' });
+            } else if (vix.level > 18) {
+                score -= 5;
+                reasons.push({ icon: '🟡', text: `VIX elevated (${vix.level.toFixed(1)}) — caution warranted`, type: 'neutral' });
+            }
+            
+            // Factor 5: VIX Trend (±5 points)
+            if (vix.changePercent < -3) {
+                score += 5;
+                reasons.push({ icon: '🟢', text: `VIX falling (${vix.changePercent.toFixed(1)}%) — volatility compression`, type: 'bullish' });
+            } else if (vix.changePercent > 5) {
+                score -= 5;
+                reasons.push({ icon: '🔴', text: `VIX spiking (+${vix.changePercent.toFixed(1)}%) — volatility expansion`, type: 'bearish' });
+            }
+            
+            // Factor 6: SPY vs QQQ Relative Strength (±5 points)
+            const relativeStrength = spy.changePercent - MarketState.qqq.changePercent;
+            if (relativeStrength > 0.3) {
+                score += 5;
+                reasons.push({ icon: '🟢', text: 'SPY outperforming QQQ — broad market strength', type: 'bullish' });
+            } else if (relativeStrength < -0.3) {
+                score -= 5;
+                reasons.push({ icon: '🔴', text: 'SPY underperforming QQQ — rotation concerns', type: 'bearish' });
+            }
+            
+            // Factor 7: Breadth (±5 points)
+            if (MarketState.internals.advDecRatio > 1.3) {
+                score += 5;
+                reasons.push({ icon: '🟢', text: `Positive breadth (${MarketState.internals.advDecRatio.toFixed(2)} A/D) — broad participation`, type: 'bullish' });
+            } else if (MarketState.internals.advDecRatio < 0.7) {
+                score -= 5;
+                reasons.push({ icon: '🔴', text: `Negative breadth (${MarketState.internals.advDecRatio.toFixed(2)} A/D) — narrow market`, type: 'bearish' });
+            }
+            
+            // Clamp score
+            score = Math.max(0, Math.min(100, score));
+            
+            // Determine bias
+            let bias, emoji, confidence;
+            if (score >= 65) {
+                bias = 'CALL-FAVORED';
+                emoji = '🟢';
+                confidence = Math.min(95, score);
+            } else if (score <= 35) {
+                bias = 'PUT-FAVORED';
+                emoji = '🔴';
+                confidence = Math.min(95, 100 - score);
+            } else {
+                bias = 'NO TRADE / CHOP';
+                emoji = '⚪';
+                confidence = Math.max(30, 50 - Math.abs(50 - score));
+            }
+            
+            return { bias, emoji, score, confidence, reasons };
+        }
+
+        function calculateScenarios(biasResult) {
+            const score = biasResult.score;
+            
+            // Calculate scenario probabilities based on bias score
+            let bullProb, bearProb, chopProb;
+            
+            if (score >= 65) {
+                bullProb = Math.min(55, 30 + (score - 50) * 0.5);
+                bearProb = Math.max(15, 35 - (score - 50) * 0.4);
+                chopProb = 100 - bullProb - bearProb;
+            } else if (score <= 35) {
+                bearProb = Math.min(55, 30 + (50 - score) * 0.5);
+                bullProb = Math.max(15, 35 - (50 - score) * 0.4);
+                chopProb = 100 - bullProb - bearProb;
+            } else {
+                chopProb = 40 + Math.random() * 10;
+                bullProb = (100 - chopProb) / 2 + (score - 50) * 0.3;
+                bearProb = 100 - chopProb - bullProb;
+            }
+            
+            return {
+                bullish: Math.round(bullProb),
+                bearish: Math.round(bearProb),
+                chop: Math.round(chopProb)
+            };
+        }
+
+        function calculateTradeReadiness(biasResult) {
+            const session = getMarketSession();
+            const vix = MarketState.vix;
+            const spy = MarketState.spy;
+            
+            let readiness = 'yellow';
+            let title = 'WAIT — Conditions Mixed';
+            let desc = 'Some factors favorable, others not. Exercise caution.';
+            
+            // Check favorable conditions
+            const hasDirection = biasResult.score >= 60 || biasResult.score <= 40;
+            const goodSession = ['market-open', 'power-hour'].includes(session.session);
+            const vixOk = vix.level < 22;
+            const volumeOk = (spy.volume / spy.avgVolume) > 0.8;
+            
+            const favorableCount = [hasDirection, goodSession, vixOk, volumeOk].filter(Boolean).length;
+            
+            if (favorableCount >= 4 && biasResult.confidence >= 60) {
+                readiness = 'green';
+                title = 'GO — Favorable Conditions';
+                desc = 'Direction clear, volume confirming, session timing good.';
+            } else if (favorableCount <= 1 || !vixOk || biasResult.bias === 'NO TRADE / CHOP') {
+                readiness = 'red';
+                title = 'NO TRADE — Poor Conditions';
+                desc = session.session === 'lunch-chop' 
+                    ? 'Lunch chop period — historically choppy, avoid new entries.'
+                    : 'Low conviction setup. Wait for better opportunity.';
+            }
+            
+            return { readiness, title, desc };
+        }
+
+        // ================================================
+        // UI UPDATE FUNCTIONS
+        // ================================================
+        
+        function updateUI() {
+            const spy = MarketState.spy;
+            const vix = MarketState.vix;
+            const qqq = MarketState.qqq;
+            
+            // Header tickers
+            document.getElementById('spy-header-price').textContent = spy.price.toFixed(2);
+            const spyChangeEl = document.getElementById('spy-header-change');
+            spyChangeEl.textContent = `${spy.changePercent >= 0 ? '+' : ''}${spy.changePercent.toFixed(2)}%`;
+            spyChangeEl.className = `ticker-change ${spy.changePercent >= 0 ? 'positive' : 'negative'}`;
+            
+            document.getElementById('vix-header-price').textContent = vix.level.toFixed(2);
+            const vixChangeEl = document.getElementById('vix-header-change');
+            vixChangeEl.textContent = `${vix.changePercent >= 0 ? '+' : ''}${vix.changePercent.toFixed(1)}%`;
+            vixChangeEl.className = `ticker-change ${vix.changePercent >= 0 ? 'negative' : 'positive'}`; // Inverted for VIX
+            
+            // SPY Metrics
+            document.getElementById('spy-price').textContent = `$${spy.price.toFixed(2)}`;
+            const spyChangeMetric = document.getElementById('spy-change');
+            spyChangeMetric.textContent = `${spy.changePercent >= 0 ? '+' : ''}${spy.changePercent.toFixed(2)}%`;
+            spyChangeMetric.className = `metric-value ${spy.changePercent >= 0 ? 'positive' : 'negative'}`;
+            
+            document.getElementById('spy-vwap').textContent = `$${spy.vwap.toFixed(2)}`;
+            
+            const vsVwap = ((spy.price - spy.vwap) / spy.vwap) * 100;
+            const vsVwapEl = document.getElementById('spy-vs-vwap');
+            vsVwapEl.textContent = `${vsVwap >= 0 ? 'Above' : 'Below'} (${vsVwap >= 0 ? '+' : ''}${vsVwap.toFixed(2)}%)`;
+            vsVwapEl.className = `metric-value ${vsVwap >= 0 ? 'positive' : 'negative'}`;
+            
+            const volumeRatio = (spy.volume / spy.avgVolume) * 100;
+            const volumeEl = document.getElementById('spy-volume');
+            volumeEl.textContent = `${volumeRatio.toFixed(0)}% of avg`;
+            volumeEl.className = `metric-value ${volumeRatio > 100 ? 'positive' : volumeRatio < 80 ? 'negative' : 'neutral'}`;
+            
+            // ATR Range
+            const atrLow = spy.vwap - spy.atr;
+            const atrHigh = spy.vwap + spy.atr;
+            document.getElementById('atr-low').textContent = `$${atrLow.toFixed(2)}`;
+            document.getElementById('atr-high').textContent = `$${atrHigh.toFixed(2)}`;
+            
+            const atrPosition = ((spy.price - atrLow) / (atrHigh - atrLow)) * 100;
+            document.getElementById('atr-marker').style.left = `${Math.max(0, Math.min(100, atrPosition))}%`;
+            
+            // VIX
+            document.getElementById('vix-level').textContent = vix.level.toFixed(2);
+            
+            const vixChangeDisplay = document.getElementById('vix-change');
+            vixChangeDisplay.textContent = `${vix.changePercent >= 0 ? '+' : ''}${vix.changePercent.toFixed(1)}%`;
+            vixChangeDisplay.className = `metric-value ${vix.changePercent <= 0 ? 'positive' : 'negative'}`;
+            
+            document.getElementById('vix-trend').textContent = vix.trend.charAt(0).toUpperCase() + vix.trend.slice(1);
+            
+            // VIX Status
+            const vixStatus = document.getElementById('vix-status');
+            const vixEnv = document.getElementById('vix-environment');
+            if (vix.level < 14) {
+                vixStatus.textContent = '🟢 RISK-ON';
+                vixStatus.className = 'vix-status risk-on';
+                vixEnv.textContent = 'Low Vol';
+                vixEnv.className = 'metric-value positive';
+            } else if (vix.level > 22) {
+                vixStatus.textContent = '🔴 RISK-OFF';
+                vixStatus.className = 'vix-status risk-off';
+                vixEnv.textContent = 'High Vol';
+                vixEnv.className = 'metric-value negative';
+            } else {
+                vixStatus.textContent = '🟡 NEUTRAL';
+                vixStatus.className = 'vix-status neutral';
+                vixEnv.textContent = 'Normal';
+                vixEnv.className = 'metric-value neutral';
+            }
+            
+            // Market Internals
+            const relStrength = spy.changePercent - qqq.changePercent;
+            const strengthEl = document.getElementById('spy-qqq-strength');
+            strengthEl.textContent = relStrength > 0 ? `SPY +${relStrength.toFixed(2)}%` : `QQQ +${Math.abs(relStrength).toFixed(2)}%`;
+            strengthEl.className = `metric-value ${relStrength > 0 ? 'positive' : 'negative'}`;
+            
+            const spyStrength = 50 + relStrength * 10;
+            document.getElementById('spy-strength-bar').style.width = `${Math.max(20, Math.min(80, spyStrength))}%`;
+            document.getElementById('qqq-strength-bar').style.width = `${100 - Math.max(20, Math.min(80, spyStrength))}%`;
+            
+            const breadth = MarketState.internals.advDecRatio;
+            const breadthEl = document.getElementById('breadth');
+            breadthEl.textContent = `${breadth.toFixed(2)} ratio`;
+            breadthEl.className = `metric-value ${breadth > 1.1 ? 'positive' : breadth < 0.9 ? 'negative' : 'neutral'}`;
+            
+            document.getElementById('sector-rotation').textContent = MarketState.internals.sectorLeader + ' leading';
+            
+            // Trend Alignment
+            const trendAlign = document.getElementById('trend-alignment');
+            if (spy.changePercent > 0.3 && vsVwap > 0) {
+                trendAlign.textContent = 'Aligned Bullish';
+                trendAlign.className = 'metric-value positive';
+            } else if (spy.changePercent < -0.3 && vsVwap < 0) {
+                trendAlign.textContent = 'Aligned Bearish';
+                trendAlign.className = 'metric-value negative';
+            } else {
+                trendAlign.textContent = 'Mixed';
+                trendAlign.className = 'metric-value neutral';
+            }
+            
+            // Bias Engine
+            const biasResult = calculateBias();
+            
+            const biasSignal = document.getElementById('bias-signal');
+            biasSignal.className = `bias-signal ${biasResult.score >= 60 ? 'bullish' : biasResult.score <= 40 ? 'bearish' : 'neutral'}`;
+            document.getElementById('bias-emoji').textContent = biasResult.emoji;
+            document.getElementById('bias-text').textContent = biasResult.bias;
+            
+            document.getElementById('confidence-value').textContent = `${biasResult.confidence}%`;
+            const confFill = document.getElementById('confidence-fill');
+            confFill.style.width = `${biasResult.confidence}%`;
+            confFill.style.background = biasResult.score >= 60 ? 'var(--bullish)' : biasResult.score <= 40 ? 'var(--bearish)' : 'var(--neutral)';
+            
+            // Reasoning
+            const reasoningList = document.getElementById('reasoning-list');
+            reasoningList.innerHTML = biasResult.reasons.map(r => `
+                <li class="reasoning-item">
+                    <span class="reasoning-icon ${r.type}">${r.icon}</span>
+                    <span>${r.text}</span>
+                </li>
+            `).join('');
+            
+            // Trade Readiness
+            const readiness = calculateTradeReadiness(biasResult);
+            const readyIndicator = document.getElementById('trade-ready-indicator');
+            readyIndicator.className = `trade-ready-indicator ${readiness.readiness}`;
+            readyIndicator.textContent = readiness.readiness === 'green' ? '✓' : readiness.readiness === 'red' ? '✗' : '!';
+            document.getElementById('trade-ready-title').textContent = readiness.title;
+            document.getElementById('trade-ready-desc').textContent = readiness.desc;
+            
+            // Scenarios
+            const scenarios = calculateScenarios(biasResult);
+            document.getElementById('prob-bullish').textContent = `${scenarios.bullish}%`;
+            document.getElementById('prob-bearish').textContent = `${scenarios.bearish}%`;
+            document.getElementById('prob-chop').textContent = `${scenarios.chop}%`;
+            
+            // Update checklist
+            updateChecklist(biasResult, readiness);
+        }
+
+        function updateChecklist(biasResult, readiness) {
+            const session = getMarketSession();
+            const vix = MarketState.vix;
+            const spy = MarketState.spy;
+            
+            // Trend
+            const checkTrend = document.getElementById('check-trend');
+            if (biasResult.score >= 60 || biasResult.score <= 40) {
+                checkTrend.className = 'checklist-icon pass';
+                checkTrend.textContent = '✓';
+            } else {
+                checkTrend.className = 'checklist-icon fail';
+                checkTrend.textContent = '✗';
+            }
+            
+            // Volume
+            const checkVolume = document.getElementById('check-volume');
+            const volRatio = spy.volume / spy.avgVolume;
+            if (volRatio > 0.9) {
+                checkVolume.className = 'checklist-icon pass';
+                checkVolume.textContent = '✓';
+            } else if (volRatio > 0.7) {
+                checkVolume.className = 'checklist-icon warn';
+                checkVolume.textContent = '!';
+            } else {
+                checkVolume.className = 'checklist-icon fail';
+                checkVolume.textContent = '✗';
+            }
+            
+            // VIX
+            const checkVix = document.getElementById('check-vix');
+            if (vix.level < 18) {
+                checkVix.className = 'checklist-icon pass';
+                checkVix.textContent = '✓';
+            } else if (vix.level < 25) {
+                checkVix.className = 'checklist-icon warn';
+                checkVix.textContent = '!';
+            } else {
+                checkVix.className = 'checklist-icon fail';
+                checkVix.textContent = '✗';
+            }
+            
+            // Session
+            const checkSession = document.getElementById('check-session');
+            if (['market-open', 'power-hour'].includes(session.session)) {
+                checkSession.className = 'checklist-icon pass';
+                checkSession.textContent = '✓';
+            } else if (session.session === 'lunch-chop') {
+                checkSession.className = 'checklist-icon fail';
+                checkSession.textContent = '✗';
+            } else {
+                checkSession.className = 'checklist-icon warn';
+                checkSession.textContent = '!';
+            }
+            
+            // News (simulated - always show as warning due to demo FOMC event)
+            const checkNews = document.getElementById('check-news');
+            checkNews.className = 'checklist-icon warn';
+            checkNews.textContent = '!';
+            
+            // Risk (user responsibility - default to warn)
+            const checkRisk = document.getElementById('check-risk');
+            checkRisk.className = 'checklist-icon warn';
+            checkRisk.textContent = '!';
+        }
+
+        // ================================================
+        // CHART INITIALIZATION
+        // ================================================
+        
+        let chart = null;
+        let candleSeries = null;
+        let vwapLine = null;
+
+        function initChart() {
+            const container = document.getElementById('spy-chart');
+            
+            chart = LightweightCharts.createChart(container, {
+                layout: {
+                    background: { type: 'solid', color: '#111827' },
+                    textColor: '#9ca3af',
+                },
+                grid: {
+                    vertLines: { color: '#1e293b' },
+                    horzLines: { color: '#1e293b' },
+                },
+                crosshair: {
+                    mode: LightweightCharts.CrosshairMode.Normal,
+                },
+                rightPriceScale: {
+                    borderColor: '#2d3748',
+                },
+                timeScale: {
+                    borderColor: '#2d3748',
+                    timeVisible: true,
+                    secondsVisible: false,
+                },
+                handleScroll: true,
+                handleScale: true,
+            });
+
+            candleSeries = chart.addCandlestickSeries({
+                upColor: '#00d26a',
+                downColor: '#ff4757',
+                borderUpColor: '#00d26a',
+                borderDownColor: '#ff4757',
+                wickUpColor: '#00d26a',
+                wickDownColor: '#ff4757',
+            });
+
+            vwapLine = chart.addLineSeries({
+                color: '#3b82f6',
+                lineWidth: 2,
+                lineStyle: LightweightCharts.LineStyle.Dashed,
+                title: 'VWAP',
+            });
+
+            // Responsive resize
+            const resizeObserver = new ResizeObserver(entries => {
+                if (entries.length === 0 || entries[0].target !== container) return;
+                const { width, height } = entries[0].contentRect;
+                chart.applyOptions({ width, height });
+            });
+            resizeObserver.observe(container);
+
+            updateChart();
+        }
+
+        function updateChart() {
+            if (window.useFallbackChart || !candleSeries) return;
+            
+            const tf = MarketState.selectedTimeframe;
+            const candles = MarketState.candles[tf];
+            
+            if (candles.length > 0) {
+                candleSeries.setData(candles);
+                
+                // VWAP line (simplified - just a horizontal line at current VWAP)
+                const vwapData = candles.map(c => ({ time: c.time, value: MarketState.spy.vwap }));
+                vwapLine.setData(vwapData);
+                
+                chart.timeScale().fitContent();
+            }
+        }
+
+        // Timeframe selector
+        document.querySelectorAll('.timeframe-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                MarketState.selectedTimeframe = btn.dataset.tf;
+                updateChart();
+            });
+        });
+
+        // ================================================
+        // MAIN UPDATE LOOP
+        // ================================================
+        
+        async function mainLoop() {
+            await fetchMarketData();
+            updateUI();
+            updateChart();
+            updateSessionDisplay();
+        }
+
+        function generateMockData() {
+            // Legacy wrapper - now calls async version
+            fetchMarketData();
+        }
+
+        // ================================================
+        // API INTEGRATION PLACEHOLDER
+        // ================================================
+        
+        /**
+         * REAL API INTEGRATION EXAMPLE
+         * 
+         * Replace generateMockData() with this pattern:
+         * 
+         * async function fetchRealMarketData() {
+         *     try {
+         *         // Fetch SPY data
+         *         const spyResponse = await fetch(
+         *             `https://api.polygon.io/v2/aggs/ticker/SPY/prev?apiKey=${POLYGON_API_KEY}`
+         *         );
+         *         const spyData = await spyResponse.json();
+         *         
+         *         // Fetch VIX data
+         *         const vixResponse = await fetch(
+         *             `https://api.polygon.io/v2/aggs/ticker/VIX/prev?apiKey=${POLYGON_API_KEY}`
+         *         );
+         *         const vixData = await vixResponse.json();
+         *         
+         *         // Update MarketState
+         *         MarketState.spy.price = spyData.results[0].c;
+         *         MarketState.spy.open = spyData.results[0].o;
+         *         // ... etc
+         *         
+         *     } catch (error) {
+         *         console.error('API fetch failed:', error);
+         *         // Fallback to cached data or show error state
+         *     }
+         * }
+         * 
+         * For real-time websocket data (Alpaca example):
+         * 
+         * const ws = new WebSocket('wss://stream.data.alpaca.markets/v2/iex');
+         * ws.onopen = () => {
+         *     ws.send(JSON.stringify({
+         *         action: 'auth',
+         *         key: ALPACA_KEY,
+         *         secret: ALPACA_SECRET
+         *     }));
+         *     ws.send(JSON.stringify({
+         *         action: 'subscribe',
+         *         trades: ['SPY'],
+         *         bars: ['SPY']
+         *     }));
+         * };
+         * ws.onmessage = (event) => {
+         *     const data = JSON.parse(event.data);
+         *     // Update MarketState with real-time data
+         * };
+         */
+
+    </script>
+    <!-- TradingView Lightweight Charts - Multiple CDN fallbacks -->
+    <script>
+        // Try multiple CDNs for the chart library
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+        
+        const cdnUrls = [
+            'https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.0/dist/lightweight-charts.standalone.production.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/lightweight-charts/4.1.0/lightweight-charts.standalone.production.min.js',
+            'https://unpkg.com/lightweight-charts@4.1.0/dist/lightweight-charts.standalone.production.js'
+        ];
+        
+        async function loadChartLibrary() {
+            for (const url of cdnUrls) {
+                try {
+                    await loadScript(url);
+                    if (typeof LightweightCharts !== 'undefined') {
+                        console.log('Loaded charts from:', url);
+                        return true;
+                    }
+                } catch (e) {
+                    console.warn('Failed to load from:', url);
+                }
+            }
+            return false;
+        }
+        
+        // ================================================
+        // CANVAS FALLBACK CHART
+        // ================================================
+        
+        let fallbackCanvas = null;
+        let fallbackCtx = null;
+        
+        function initFallbackChart() {
+            const container = document.getElementById('spy-chart');
+            container.innerHTML = '<canvas id="fallback-canvas"></canvas>';
+            fallbackCanvas = document.getElementById('fallback-canvas');
+            fallbackCtx = fallbackCanvas.getContext('2d');
+            
+            function resizeCanvas() {
+                const rect = container.getBoundingClientRect();
+                fallbackCanvas.width = rect.width;
+                fallbackCanvas.height = rect.height;
+                fallbackCanvas.style.width = '100%';
+                fallbackCanvas.style.height = '100%';
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            window.useFallbackChart = true;
+            console.log('Canvas fallback chart initialized');
+        }
+        
+        function drawFallbackChart() {
+            if (!fallbackCtx || !fallbackCanvas) return;
+            
+            const ctx = fallbackCtx;
+            const width = fallbackCanvas.width;
+            const height = fallbackCanvas.height;
+            const tf = MarketState.selectedTimeframe;
+            const candles = MarketState.candles[tf];
+            
+            if (!candles || candles.length === 0) return;
+            
+            // Clear canvas
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Calculate price range
+            let minPrice = Infinity, maxPrice = -Infinity;
+            candles.forEach(c => {
+                minPrice = Math.min(minPrice, c.low);
+                maxPrice = Math.max(maxPrice, c.high);
+            });
+            
+            const padding = (maxPrice - minPrice) * 0.1;
+            minPrice -= padding;
+            maxPrice += padding;
+            const priceRange = maxPrice - minPrice;
+            
+            if (priceRange <= 0) return;
+            
+            const leftMargin = 50;
+            const rightMargin = 60;
+            const topMargin = 10;
+            const bottomMargin = 25;
+            const chartWidth = width - leftMargin - rightMargin;
+            const chartHeight = height - topMargin - bottomMargin;
+            
+            // Draw grid
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = topMargin + (chartHeight / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(leftMargin, y);
+                ctx.lineTo(width - rightMargin, y);
+                ctx.stroke();
+                
+                // Price labels
+                const price = maxPrice - (priceRange / 4) * i;
+                ctx.fillStyle = '#6b7280';
+                ctx.font = '11px JetBrains Mono, monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(price.toFixed(2), leftMargin - 5, y + 4);
+            }
+            
+            // Draw candles
+            const candleWidth = Math.max(2, Math.min(8, chartWidth / candles.length - 1));
+            const totalCandleWidth = candleWidth + 1;
+            const startX = leftMargin + (chartWidth - candles.length * totalCandleWidth) / 2;
+            
+            candles.forEach((candle, i) => {
+                const x = startX + i * totalCandleWidth;
+                const isGreen = candle.close >= candle.open;
+                
+                const openY = topMargin + ((maxPrice - candle.open) / priceRange) * chartHeight;
+                const closeY = topMargin + ((maxPrice - candle.close) / priceRange) * chartHeight;
+                const highY = topMargin + ((maxPrice - candle.high) / priceRange) * chartHeight;
+                const lowY = topMargin + ((maxPrice - candle.low) / priceRange) * chartHeight;
+                
+                const color = isGreen ? '#00d26a' : '#ff4757';
+                
+                // Wick
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x + candleWidth / 2, highY);
+                ctx.lineTo(x + candleWidth / 2, lowY);
+                ctx.stroke();
+                
+                // Body
+                ctx.fillStyle = color;
+                const bodyTop = Math.min(openY, closeY);
+                const bodyHeight = Math.max(1, Math.abs(closeY - openY));
+                ctx.fillRect(x, bodyTop, candleWidth, bodyHeight);
+            });
+            
+            // Draw VWAP line
+            if (MarketState.spy.vwap > 0) {
+                const vwapY = topMargin + ((maxPrice - MarketState.spy.vwap) / priceRange) * chartHeight;
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(leftMargin, vwapY);
+                ctx.lineTo(width - rightMargin, vwapY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // VWAP label
+                ctx.fillStyle = '#3b82f6';
+                ctx.font = 'bold 10px JetBrains Mono, monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('VWAP', width - rightMargin + 5, vwapY + 4);
+            }
+            
+            // Current price marker on right side
+            if (MarketState.spy.price > 0) {
+                const currentY = topMargin + ((maxPrice - MarketState.spy.price) / priceRange) * chartHeight;
+                const priceColor = MarketState.spy.changePercent >= 0 ? '#00d26a' : '#ff4757';
+                
+                // Price box
+                ctx.fillStyle = priceColor;
+                ctx.fillRect(width - rightMargin + 2, currentY - 10, 55, 20);
+                
+                // Price text
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 11px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(MarketState.spy.price.toFixed(2), width - rightMargin + 30, currentY + 4);
+                
+                // Line to price
+                ctx.strokeStyle = priceColor;
+                ctx.lineWidth = 1;
+                ctx.setLineDash([2, 2]);
+                ctx.beginPath();
+                ctx.moveTo(leftMargin, currentY);
+                ctx.lineTo(width - rightMargin, currentY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+            
+            // Timeframe label
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '12px JetBrains Mono, monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`SPY ${tf}min`, leftMargin, height - 8);
+        }
+        
+        // Override updateChart to use fallback when needed
+        const originalUpdateChart = updateChart;
+        updateChart = function() {
+            if (window.useFallbackChart) {
+                drawFallbackChart();
+            } else {
+                originalUpdateChart();
+            }
+        };
+
+        // ================================================
+        // MAIN INITIALIZATION
+        // ================================================
+        
+        (async function init() {
+            // Initialize Finnhub WebSocket for real-time data
+            initFinnhubWebSocket();
+            
+            // Try to load chart library first
+            const loaded = await loadChartLibrary();
+            
+            if (loaded && typeof LightweightCharts !== 'undefined') {
+                console.log('Using TradingView Lightweight Charts');
+                initChart();
+            } else {
+                console.log('Using Canvas fallback chart');
+                initFallbackChart();
+            }
+            
+            // Initial data fetch
+            await mainLoop();
+            
+            // Update every second for real-time feel
+            setInterval(mainLoop, CONFIG.updateInterval);
+            setInterval(updateSessionDisplay, 1000);
+            
+            console.log(`🚀 SPY Options Dashboard initialized`);
+            console.log(`📡 Data mode: ${CONFIG.useLocalProxy ? 'Local Proxy (recommended)' : 'Direct API'}`);
+            if (!CONFIG.useLocalProxy) {
+                console.log('⚠️ For best results, run with the local server: node server.js');
+            }
+        })();
+    </script>
+</body>
+</html>
